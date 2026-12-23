@@ -1,0 +1,16 @@
+[Unit]
+Description=Wake and sleep the streamduck phone with the computer
+PartOf=graphical-session.target
+After=graphical-session.target streamduck.service
+
+[Service]
+ExecStart="@ROOT@/scripts/phone.sh" watch
+ExecStop="@ROOT@/scripts/phone.sh" sleep
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+# Other projects share the adb server; do not kill it when this service stops.
+KillMode=process
+
+[Install]
+WantedBy=graphical-session.target
