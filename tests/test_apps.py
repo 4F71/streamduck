@@ -2,6 +2,7 @@ import os
 import subprocess
 import sys
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 
@@ -148,8 +149,10 @@ async def test_window_app_without_window_is_not_reported_open(world, monkeypatch
 
 @pytest.fixture
 def child(tmp_path):
-    (tmp_path / "sample_module.py").write_text("import time\ntime.sleep(30)\n")
-    process = subprocess.Popen([sys.executable, "-m", "sample_module"], cwd=tmp_path)  # noqa: S603
+    # Processes are searched system-wide, so a fixed name would also match a parallel test run.
+    module = f"sample_{uuid4().hex}"
+    (tmp_path / f"{module}.py").write_text("import time\ntime.sleep(30)\n")
+    process = subprocess.Popen([sys.executable, "-m", module], cwd=tmp_path)  # noqa: S603
     yield process
     process.kill()
     process.wait()
@@ -198,7 +201,7 @@ def test_app_with_hidden_path_is_matched_by_command_line(monkeypatch):
 
 
 async def test_real_process_is_terminated_cleanly(child):
-    app = App("Example", "example", "sample_module")
+    app = App("Example", "example", child.args[-1])
     assert [process.pid for process in find_processes(app)] == [child.pid]
     # The child stays a zombie until the parent waits; its cmdline is empty, so it does not match.
     assert await quit_app(app)
