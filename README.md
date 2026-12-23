@@ -1,5 +1,6 @@
 # streamduck
 
+[![checks](https://github.com/4F71/streamduck/actions/workflows/checks.yml/badge.svg)](https://github.com/4F71/streamduck/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)
 ![Linux, GNOME](https://img.shields.io/badge/linux-GNOME-orange.svg)
@@ -7,6 +8,12 @@
 Turn an old Android phone into a control panel that sits next to your Linux desktop. The phone connects over USB and only shows the panel; everything runs on the computer.
 
 ![Home screen: current song, free RAM, clock and ten shortcuts](docs/screenshots/home.webp)
+
+*This is my own setup. A fresh install starts with Firefox, Text Editor, KeePassXC, Geary and Calculator, and you can change all five.*
+
+## Why
+
+I wanted to see my free RAM and control Spotify without leaving the window I was working in. An old phone already has a good touchscreen, so I put one back to work instead of buying another gadget.
 
 ## Features
 
@@ -44,9 +51,14 @@ One tap also opens five programs of your choice, your projects folder and a term
 
 *The songs, repositories and numbers in the screenshots are made up.*
 
+## How it works
+
+A small Python server (aiohttp) runs as a user service on the computer. The phone opens its page through `adb reverse`, so no network is involved. Live data arrives as server-sent events, and every tap is a POST request naming one allowed action. Nothing is measured while no phone is connected.
+
 ## Requirements
 
-- A Linux desktop running GNOME (developed on Ubuntu 26.04), Python 3.14 and [uv](https://docs.astral.sh/uv/)
+- A Linux desktop running GNOME, developed on Ubuntu 26.04. Opening, focusing and minimizing windows rely on GNOME; other desktops are untested.
+- [uv](https://docs.astral.sh/uv/), which downloads Python 3.14 if you do not have it
 - A phone with Android 10 or later, and `adb` on the computer
 - Optional: `gh` for GitHub, PipeWire tools for the beat, `nvidia-smi` for the GPU, a free DeepL API key for translations
 
@@ -129,4 +141,4 @@ The interface is plain HTML, CSS and JavaScript with no build step. It supports 
 
 [MIT](LICENSE)
 
-Most icons come from [Phosphor Icons](https://phosphoricons.com) (MIT, see `src/streamduck/web/icon/LICENSE.txt`). The padlock, folder and duck were drawn for this project. The font license is in `src/streamduck/web/font/OFL.txt`. The GitHub logo is a trademark of GitHub. streamduck is not affiliated with Elgato, Spotify, GitHub, DeepL or LRCLIB.
+Most icons come from [Phosphor Icons](https://phosphoricons.com) (MIT, see `src/streamduck/web/icon/LICENSE.txt`). The padlock, folder and duck were drawn for this project. The font license is in `src/streamduck/web/font/OFL.txt`. Logos and product names in the interface and screenshots belong to their owners. streamduck is not affiliated with Anthropic, DeepL, Elgato, GitHub, Google, KeePassXC, LRCLIB or Spotify.

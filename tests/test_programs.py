@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 import threading
+from uuid import uuid4
 
 import psutil
 import pytest
@@ -14,7 +15,8 @@ from streamduck.apps import App, LaunchError
 @pytest.fixture
 def fake_program(tmp_path, monkeypatch):
     """A harmless copy of Python under its own name, so only this test process is targeted."""
-    path = tmp_path / "sample-program"
+    # Programs are searched system-wide, so a fixed name would also match a parallel test run.
+    path = tmp_path / f"sample-{uuid4().hex}"
     shutil.copy("/usr/bin/python3", path)
     monkeypatch.setitem(system.NAMES, path.name, "Sample")
     process = subprocess.Popen(  # noqa: S603
@@ -52,13 +54,12 @@ def test_tray_program_that_is_not_running_is_not_listed(monkeypatch):
 @pytest.fixture
 def fake_tray(tmp_path, monkeypatch):
     """A tray program run with `python3 -m`, so its executable does not identify it."""
-    (tmp_path / "sample_module.py").write_text(
-        "import time\nprint(1, flush=True)\ntime.sleep(60)\n"
-    )
-    app = App("Sample Tray", "sample", "sample_module", stays_in_tray=True)
+    module = f"sample_{uuid4().hex}"
+    (tmp_path / f"{module}.py").write_text("import time\nprint(1, flush=True)\ntime.sleep(60)\n")
+    app = App("Sample Tray", "sample", module, stays_in_tray=True)
     monkeypatch.setattr(programs, "TRAY_APPS", {app.name: app})
     process = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-m", "sample_module"], cwd=tmp_path, stdout=subprocess.PIPE
+        [sys.executable, "-m", module], cwd=tmp_path, stdout=subprocess.PIPE
     )
     process.stdout.readline()
     yield process
