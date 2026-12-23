@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c1d1f">
+  <title>streamduck</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/glow.css">
+  <link rel="stylesheet" href="/static/home.css">
+  <link rel="stylesheet" href="/static/player.css">
+  <link rel="stylesheet" href="/static/system.css">
+  <link rel="stylesheet" href="/static/clock.css">
+  <link rel="stylesheet" href="/static/lists.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="glow" aria-hidden="true"></div>
+    <main class="home">
+      <section class="song">
+        <div class="cover"><div><img class="art" alt="" hidden></div></div>
+        <button class="open" data-open="player" aria-label="Open the current song"></button>
+        <div class="info">
+          <div class="song-row">
+            <div><h1 data-title>Spotify</h1><p class="by" data-artist></p></div>
+            <button class="play" data-media="play_pause" aria-label="Play or pause" hidden></button>
+          </div>
+          <div class="bar"><i data-progress></i></div>
+        </div>
+      </section>
+      <div class="side">
+        <button class="ram" data-open="system">
+          <span class="ram-row"><strong data-ram-left>–</strong><span><b>GB RAM free</b><small id="ram-top"></small></span></span>
+          <span class="bar"><i id="ram-bar"></i></span>
+        </button>
+        <button class="time" data-open="clock" aria-label="Open the clock"></button>
+        <div class="apps">
+          <button class="tile app" data-app="firefox"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#globe-fill"/></svg><svg><use href="/static/icon/icons.svg#globe"/></svg></span><b>Firefox</b></button>
+          <button class="tile app" data-app="text-editor"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#note-pencil-fill"/></svg><svg><use href="/static/icon/icons.svg#note-pencil"/></svg></span><b>Text Editor</b></button>
+          <button class="tile app" data-app="keepassxc"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#keepassxc-fill"/></svg><svg><use href="/static/icon/icons.svg#keepassxc"/></svg></span><b>KeePassXC</b></button>
+          <button class="tile app" data-app="geary"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#envelope-simple-fill"/></svg><svg><use href="/static/icon/icons.svg#envelope-simple"/></svg></span><b>Geary</b></button>
+          <button class="tile app" data-app="calculator"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#calculator-fill"/></svg><svg><use href="/static/icon/icons.svg#calculator"/></svg></span><b>Calculator</b></button>
+        </div>
+        <div class="tools">
+          <button class="tile tool" data-open="github"><span class="disc"><svg><use href="/static/icon/icons.svg#github"/></svg></span><b>GitHub</b></button>
+          <button class="tile tool" data-run="workspace"><span class="disc"><svg><use href="/static/icon/icons.svg#folders"/></svg></span><b>Folder</b></button>
+          <button class="tile tool" data-open="activity"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#pulse-fill"/></svg><svg><use href="/static/icon/icons.svg#pulse"/></svg></span><b>Activity</b></button>
+          <button class="tile tool" data-open="notices"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#bell-fill"/></svg><svg><use href="/static/icon/icons.svg#bell"/></svg></span><b>Alerts</b><span class="badge" id="unread" hidden></span></button>
+          <button class="tile tool" data-run="terminal"><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#terminal-window-fill"/></svg><svg><use href="/static/icon/icons.svg#terminal-window"/></svg></span><b>Terminal</b></button>
+          <button class="tile tool" data-open="words" hidden><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#book-bookmark-fill"/></svg><svg><use href="/static/icon/icons.svg#book-bookmark"/></svg></span><b>Words</b></button>
+          <button class="tile tool" data-open="development" hidden><span class="disc"><svg class="full-icon"><use href="/static/icon/icons.svg#code-fill"/></svg><svg><use href="/static/icon/icons.svg#code"/></svg></span><b>Projects</b></button>
+        </div>
+      </div>
+    </main>
+
+    <section class="full" id="player" aria-label="Current song">
+      <div id="lyrics"><div id="lines"></div><p id="lyrics-note"></p></div>
+      <button id="translate" aria-label="Translation" aria-pressed="false" hidden><svg><use href="/static/icon/icons.svg#translate"/></svg></button>
+      <div class="deck">
+        <h2 data-title>Spotify</h2>
+        <p class="by" data-artist></p>
+        <p class="sync"><span class="badge" id="word-sync"></span></p>
+        <div class="bar"><i data-progress></i></div>
+        <p class="times"><span id="elapsed"></span><span id="length"></span></p>
+        <div class="controls">
+          <button data-media="previous" aria-label="Previous"><svg><use href="/static/icon/icons.svg#skip-back-fill"/></svg></button>
+          <button class="play" data-media="play_pause" aria-label="Play or pause"></button>
+          <button data-media="next" aria-label="Next"><svg><use href="/static/icon/icons.svg#skip-forward-fill"/></svg></button>
+        </div>
+        <label class="volume"><svg><use href="/static/icon/icons.svg#speaker-high"/></svg><input id="volume" type="range" min="0" max="100" aria-label="Volume"></label>
+      </div>
+      <button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button>
+    </section>
+
+    <section class="full" id="system" aria-label="System">
+      <div class="panel p-ram">
+        <h2><span>RAM</span><span class="badge" id="ram-percent"></span></h2>
+        <p class="number"><span data-ram-left>–</span><em>GB free</em></p>
+        <div class="stack"><i id="s-used"></i><i id="s-cache"></i><i id="s-free"></i></div>
+        <p class="row used"><span>Used</span><span id="ram-used"></span></p>
+        <p class="row cache"><span>Cache</span><span id="ram-cache"></span></p>
+        <p class="row free"><span>Unused</span><span id="ram-free"></span></p>
+        <p class="row"><span>Swap</span><span id="swap"></span></p>
+        <div id="top"></div>
+      </div>
+      <div class="panel p-cpu">
+        <h2><span>CPU</span><span class="badge" id="cpu-temp"></span></h2>
+        <p class="number"><span id="cpu">–</span><em>% used</em></p>
+        <div id="cores"></div>
+      </div>
+      <div class="panel p-gpu">
+        <h2><span>GPU</span><span class="badge" id="gpu-state" hidden></span></h2>
+        <p class="number"><span id="gpu">–</span><em id="gpu-unit"></em></p>
+        <div class="bottom">
+          <p class="row"><span>VRAM</span><span id="vram"></span></p>
+          <div class="bar thick"><i id="vram-bar"></i></div>
+          <p class="row"><span>Temperature</span><span id="gpu-temp"></span></p>
+        </div>
+      </div>
+      <div class="panel p-disk">
+        <h2><span>Disk and network</span><span class="badge" id="disk-total"></span></h2>
+        <p class="number"><span id="disk">–</span><em>GB free</em></p>
+        <div class="bar thick"><i id="disk-bar"></i></div>
+        <div class="bottom">
+          <p class="row"><span>Download</span><span id="down"></span></p>
+          <p class="row"><span>Upload</span><span id="up"></span></p>
+        </div>
+      </div>
+      <div class="panel p-docker">
+        <h2><span>Docker</span><span class="badge" id="docker"></span></h2>
+        <div id="containers"></div>
+      </div>
+      <button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button>
+    </section>
+
+    <section class="full" id="clock" aria-label="Clock">
+      <div class="face" data-face="big"><b id="big-time"></b><p data-date></p></div>
+      <div class="face" data-face="flip"><div class="flips"><div class="flip" id="flip-hours"><span class="half top"></span><span class="half bottom"></span><span class="half top fold-top"></span><span class="half bottom fold-bottom"></span></div><div class="flip" id="flip-minutes"><span class="half top"></span><span class="half bottom"></span><span class="half top fold-top"></span><span class="half bottom fold-bottom"></span></div></div></div>
+      <div class="face" data-face="analog">
+        <svg viewBox="0 0 200 200"><circle class="dial" cx="100" cy="100" r="98"/><g id="marks"></g><line id="hand-hour" x1="100" y1="110" x2="100" y2="52"/><line id="hand-minute" x1="100" y1="114" x2="100" y2="26"/><line id="hand-second" x1="100" y1="120" x2="100" y2="22"/><circle class="pin" cx="100" cy="100" r="5"/></svg>
+        <div><b id="analog-time"></b><p data-date></p></div>
+      </div>
+      <div class="face" data-face="words"><b id="words-time"></b><p data-date></p></div>
+      <div class="face" data-face="dots">
+        <div><b id="dots-time"></b><p data-date></p><div id="hour-dots"></div></div>
+        <div id="minute-dots"></div>
+      </div>
+      <div class="face" data-face="focus">
+        <div class="focus-dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90"/><circle id="focus-ring" cx="100" cy="100" r="90" pathLength="100"/></svg><b id="focus-time"></b></div>
+        <div class="focus-side"><b id="focus-label"></b><p id="focus-rounds"></p><button id="focus-toggle"></button><button id="focus-reset">Reset</button></div>
+      </div>
+      <div class="face" data-face="cards" id="card">
+        <div class="card-text">
+          <p class="card-top"><b id="card-time"></b><span class="badge" id="card-count"></span></p>
+          <b id="card-word"></b><b id="card-meaning"></b>
+          <p id="card-line"></p><p id="card-translation"></p>
+        </div>
+        <div class="card-side"><button id="card-show">Show</button><button id="card-known">I knew it</button><button id="card-again">I forgot</button><button id="card-book">Word book</button></div>
+      </div>
+      <div class="clock-controls">
+        <button id="face-previous" aria-label="Previous face"><svg><use href="/static/icon/icons.svg#caret-left"/></svg></button>
+        <div id="face-dots"></div>
+        <button id="face-next" aria-label="Next face"><svg><use href="/static/icon/icons.svg#caret-right"/></svg></button>
+      </div>
+      <button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button>
+    </section>
+
+    <section class="full lister" id="github" aria-label="GitHub">
+      <header><h2>GitHub</h2><input type="search" placeholder="Search repositories" aria-label="Search repositories" id="repo-search"><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="stats" id="stats">
+        <div class="stat-row">
+          <p><b data-stat="total">–</b><span>Contributions</span><small id="total-since"></small></p>
+          <p class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="43" r="31"/><circle id="ring" cx="40" cy="43" r="31" pathLength="100"/><path d="M40 1c1 6 8 8 8 15a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 4 2-2 0-6 2-11z"/></svg><b id="streak">–</b></p>
+          <p><b class="small">Current streak</b><small id="streak-dates"></small></p>
+          <p><b id="longest">–</b><span>Longest streak</span><small id="longest-dates"></small></p>
+          <p><b data-stat="today">–</b><span>Today</span><small>Daily avg. <i data-stat="average"></i></small></p>
+        </div>
+        <div id="months"></div>
+        <div id="calendar" role="img" aria-label="Contributions over the last year"></div>
+      </div>
+      <div class="items"></div>
+    </section>
+
+    <section class="full lister" id="repo" aria-label="Repository">
+      <header><button id="repo-back" aria-label="Back to repositories"><svg><use href="/static/icon/icons.svg#caret-left"/></svg></button><h2 id="repo-name"></h2><span class="badge" id="repo-branch"></span><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="items"></div>
+      <div class="repo-tools" id="repo-tools" hidden></div>
+    </section>
+
+    <section class="full lister" id="activity" aria-label="Activity">
+      <header><h2>Activity</h2><input type="search" placeholder="Search" aria-label="Search activity"><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="items"></div>
+    </section>
+
+    <section class="full lister" id="words" aria-label="Word book">
+      <header><h2>Word book</h2><input type="search" placeholder="Search words" aria-label="Search words"><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="items"></div>
+    </section>
+
+    <section class="full lister" id="development" aria-label="Projects">
+      <header><h2>Projects</h2><input type="search" placeholder="Search projects" aria-label="Search projects"><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="items"></div>
+    </section>
+
+    <section class="full lister" id="notices" aria-label="Alerts">
+      <header><h2>Alerts</h2><button class="action" id="clear-notices">Clear</button><button class="close" aria-label="Close"><svg><use href="/static/icon/icons.svg#x"/></svg></button></header>
+      <div class="chips"></div>
+      <div class="items"></div>
+    </section>
+
+    <section class="full" id="editor" aria-label="Edit the home screen">
+      <header><h2>Home screen</h2><button class="action" id="mirror">Swap sides</button><button class="action main" id="edit-done">Done</button></header>
+      <p>Tap two tiles to swap them. Filled tiles appear on the home screen.</p>
+      <h3>Shortcuts</h3><div class="slots" id="edit-tools"></div>
+      <h3>Programs</h3><div class="slots" id="edit-apps"></div>
+    </section>
+
+    <section class="cover-screen" id="offline" role="status" hidden>
+      <h2 id="offline-title">Connecting</h2>
+      <p id="offline-text">Trying to reach the computer.</p>
+    </section>
+
+    <section class="cover-screen" id="pairing" hidden>
+      <div class="pair-text">
+        <h2>Pair this phone</h2>
+        <p>Run <code>streamduck pair</code> on the computer and enter the 8-digit code.</p>
+        <output id="code"></output>
+        <p id="pair-error" role="alert"></p>
+      </div>
+      <div class="keys" id="keys"></div>
+    </section>
+    <div id="dialog" hidden></div>
+    <div id="toast" role="status"></div>
+  </div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
