@@ -1,0 +1,74 @@
+/* Clock, focus timer and word cards */
+#clock { color: var(--text); }
+.face { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; animation: fade .4s; }
+.face.on { display: flex; }
+.face b { display: block; font-weight: 500; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.face p { font-size: 19px; font-weight: 500; color: var(--soft); }
+[data-face=big] { flex-direction: column; }
+#big-time { font-size: 226px; margin-top: -30px; }
+.flips { display: flex; }
+.flip { position: relative; width: 300px; height: 256px; margin: 0 8px; perspective: 900px; font-size: 206px; font-weight: 500; letter-spacing: -.05em; }
+.half { position: absolute; left: 0; right: 0; height: 127px; overflow: hidden; text-align: center; line-height: 254px; background: #303136; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.half.top { top: 0; border-radius: 28px 28px 5px 5px; transform-origin: bottom; }
+.half.bottom { bottom: 0; border-radius: 5px 5px 28px 28px; line-height: 0; transform-origin: top; background: #2a2b2f; }
+.fold-top, .fold-bottom { visibility: hidden; }
+.turn .fold-top { visibility: visible; animation: fold-top .3s ease-in forwards; }
+.turn .fold-bottom { visibility: visible; animation: fold-bottom .3s .3s ease-out both; }
+@keyframes fold-top { to { transform: rotateX(-90deg); } }
+@keyframes fold-bottom { from { transform: rotateX(90deg); } to { transform: none; } }
+[data-face=analog] svg { width: 288px; height: 288px; margin-right: 48px; fill: none; stroke-linecap: round; }
+.dial { fill: var(--surface); }
+.mark { stroke: #ffffff4d; stroke-width: 1.4; }
+.mark.hour { stroke: var(--text); stroke-width: 2.6; }
+#hand-hour, #hand-minute { stroke: var(--text); stroke-width: 6; }
+#hand-minute { stroke-width: 4; }
+#hand-second { stroke: var(--song); stroke-width: 2; }
+.pin { fill: var(--song); }
+#analog-time { font-size: 80px; margin-bottom: 10px; }
+[data-face=words] { flex-direction: column; align-items: flex-start; padding: 0 44px; }
+#words-time { font-size: 78px; line-height: 1.04; white-space: normal; margin-bottom: 18px; }
+[data-face=dots] { justify-content: space-between; padding: 0 44px; }
+#dots-time { font-size: 100px; margin-bottom: 10px; }
+#hour-dots, #minute-dots { display: grid; }
+#hour-dots { grid-template-columns: repeat(12, 1fr); grid-gap: 7px; width: 270px; margin-top: 24px; }
+#hour-dots i, #minute-dots i { border-radius: 50%; background: #ffffff1f; transition: background .4s; }
+#hour-dots i { height: 10px; width: 10px; }
+#minute-dots { grid-template-columns: repeat(10, 16px); grid-gap: 12px; }
+#minute-dots i { height: 16px; }
+#hour-dots .on { background: var(--text); }
+#minute-dots .on { background: var(--song); }
+
+.focus-dial { position: relative; width: 280px; height: 280px; margin-right: 48px; }
+.focus-dial svg { width: 280px; height: 280px; fill: none; stroke-width: 7; stroke-linecap: round; }
+.focus-dial circle { stroke: #ffffff1f; transition: stroke-width .4s; }
+.focus-dial #focus-ring { stroke: var(--song); transform: rotate(-90deg); transform-origin: 100px 100px; transition: stroke-dasharray .9s linear; }
+.break .focus-dial #focus-ring { stroke: var(--rest); }
+.break .focus-dial circle { stroke-width: 3; } /* A thinner ring marks the break. */
+#focus-time { position: absolute; left: 0; right: 0; top: 105px; text-align: center; font-size: 70px; }
+.focus-side { width: 250px; margin-bottom: 40px; }
+#focus-label { font-size: 42px; margin-bottom: 8px; }
+.focus-side button, .card-side button { height: 52px; padding: 0 24px; border-radius: 26px; font-size: 16px; font-weight: 600; text-align: center; background: var(--raised); transition: transform .12s, opacity .12s; }
+.focus-side button { margin: 20px 10px 0 0; }
+.focus-side button:active, .card-side button:active { transform: scale(.95); opacity: .7; }
+#focus-toggle, #card-show, #card-known { background: var(--text); color: var(--ground); }
+.card-text { flex: 1; min-width: 0; padding: 0 20px 44px 34px; }
+.card-top { display: flex; align-items: center; margin-bottom: 14px; }
+#card-time { font-size: 28px; letter-spacing: -.02em; margin-right: 12px; }
+#card-word { font-size: 54px; line-height: 1.12; white-space: normal; overflow-wrap: anywhere; }
+#card-meaning { font-size: 30px; letter-spacing: -.02em; white-space: normal; color: var(--song); }
+#card-line { margin-top: 10px; line-height: 1.3; }
+#card-line mark { background: none; color: var(--song); }
+#card-translation { font-size: 16px; }
+#card-meaning, #card-translation { display: none; }
+.revealed #card-meaning, .revealed #card-translation { display: block; animation: fade .3s; }
+.card-side { flex: none; width: 168px; margin: 50px 24px 0 0; }
+.card-side button { display: block; width: 100%; margin-top: 12px; }
+.card-side #card-book { background: none; color: var(--soft); }
+
+.clock-controls { position: absolute; left: 50%; bottom: 8px; width: 250px; height: 48px; margin-left: -125px; display: flex; align-items: center; justify-content: space-between; border-radius: 24px; background: var(--float); }
+.clock-controls button { width: 60px; height: 48px; display: flex; align-items: center; justify-content: center; }
+#face-dots { display: flex; }
+#face-dots i { width: 7px; height: 7px; margin: 0 5px; border-radius: 50%; background: #ffffff4d; }
+#face-dots .on { background: var(--text); }
+#clock .close, .clock-controls { opacity: 0; pointer-events: none; transition: opacity .3s, transform .15s; }
+.controls-on .close, .controls-on .clock-controls { opacity: 1 !important; pointer-events: auto !important; }
