@@ -1,0 +1,6 @@
+/* Bubbles are drawn small and scaled up: they are blurry anyway, and it is easier on the GPU. */
+#glow { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transition: opacity 1.2s ease; pointer-events: none; }
+#glow.still { opacity: .7; }
+#glow > div { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 2.4s ease; }
+#glow > .on { opacity: 1; }
+#glow i { position: absolute; left: 0; top: 0; width: 80px; height: 80px; margin: -40px 0 0 -40px; will-change: transform, opacity; }
