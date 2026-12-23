@@ -9,6 +9,8 @@ Turn an old Android phone into a control panel that sits next to your Linux desk
 
 ![Home screen: current song, free RAM, clock and ten shortcuts](docs/screenshots/home.webp)
 
+*This is my own setup. A fresh install starts with Firefox, Text Editor, KeePassXC, Geary and Calculator, and you can change all five.*
+
 ## Why
 
 I wanted to see my free RAM and control Spotify without leaving the window I was working in. An old phone already has a good touchscreen, so I put one back to work instead of buying another gadget.
@@ -139,4 +141,4 @@ The interface is plain HTML, CSS and JavaScript with no build step. It supports 
 
 [MIT](LICENSE)
 
-Most icons come from [Phosphor Icons](https://phosphoricons.com) (MIT, see `src/streamduck/web/icon/LICENSE.txt`). The padlock, folder and duck were drawn for this project. The font license is in `src/streamduck/web/font/OFL.txt`. The GitHub logo is a trademark of GitHub. streamduck is not affiliated with Elgato, Spotify, GitHub, DeepL or LRCLIB.
+Most icons come from [Phosphor Icons](https://phosphoricons.com) (MIT, see `src/streamduck/web/icon/LICENSE.txt`). The padlock, folder and duck were drawn for this project. The font license is in `src/streamduck/web/font/OFL.txt`. Logos and product names in the interface and screenshots belong to their owners. streamduck is not affiliated with Anthropic, DeepL, Elgato, GitHub, Google, KeePassXC, LRCLIB or Spotify.
