@@ -9,6 +9,10 @@ Turn an old Android phone into a control panel that sits next to your Linux desk
 
 ![Home screen: current song, free RAM, clock and ten shortcuts](docs/screenshots/home.webp)
 
+## Why
+
+I wanted to see my free RAM and control Spotify without leaving the window I was working in. An old phone already has a good touchscreen, so I put one back to work instead of buying another gadget.
+
 ## Features
 
 ### Spotify with live lyrics
@@ -45,9 +49,14 @@ One tap also opens five programs of your choice, your projects folder and a term
 
 *The songs, repositories and numbers in the screenshots are made up.*
 
+## How it works
+
+A small Python server (aiohttp) runs as a user service on the computer. The phone opens its page through `adb reverse`, so no network is involved. Live data arrives as server-sent events, and every tap is a POST request naming one allowed action. Nothing is measured while no phone is connected.
+
 ## Requirements
 
-- A Linux desktop running GNOME (developed on Ubuntu 26.04), Python 3.14 and [uv](https://docs.astral.sh/uv/)
+- A Linux desktop running GNOME, developed on Ubuntu 26.04. Opening, focusing and minimizing windows rely on GNOME; other desktops are untested.
+- [uv](https://docs.astral.sh/uv/), which downloads Python 3.14 if you do not have it
 - A phone with Android 10 or later, and `adb` on the computer
 - Optional: `gh` for GitHub, PipeWire tools for the beat, `nvidia-smi` for the GPU, a free DeepL API key for translations
 
