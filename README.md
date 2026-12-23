@@ -1,5 +1,6 @@
 # streamduck
 
+[![checks](https://github.com/4F71/streamduck/actions/workflows/checks.yml/badge.svg)](https://github.com/4F71/streamduck/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)
 ![Linux, GNOME](https://img.shields.io/badge/linux-GNOME-orange.svg)
