@@ -1,0 +1,95 @@
+/* The target is WebView 80: no `grid` on buttons, no `inset`, flex `gap` or `accent-color`. */
+@font-face { font-family: "Red Hat Display"; font-weight: 500 900; src: url(font/latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
+@font-face { font-family: "Red Hat Display"; font-weight: 500 900; src: url(font/latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+:root {
+  --ground: #1c1d1f; --float: #2b2c30; --surface: #ffffff12; --raised: #ffffff26; --faint: #ffffff2b;
+  --text: #f2f2f0; --soft: #ffffffb8; --focus: #9dbcff;
+  --song: #f2f2f0; /* Light tone of the cover; set per song by cover-color.js. */
+  /* Glass: a faint fill with a thin highlight on the top edge. */
+  --glass: #ffffff21; --rim: inset 0 .7px 0 #ffffff24, inset 0 0 0 .5px #ffffff12;
+  --alert: #eea08e; --rest: #7fd3a6;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { height: 100%; background: var(--ground); }
+body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; font-family: "Red Hat Display", sans-serif; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; user-select: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; background: none; text-align: left; padding: 0; cursor: pointer; }
+button:focus { outline: 0; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+svg { width: 26px; height: 26px; fill: currentColor; display: block; }
+#stage { width: 693px; height: 320px; position: absolute; top: 50%; left: 50%; } /* May overflow: glow and cover reach the screen edges. */
+
+/* Shared parts */
+.badge { font-size: 11.5px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 99px; background: var(--raised); color: var(--text); white-space: nowrap; }
+.badge:empty { display: none; }
+#unread { min-width: 18px; padding: 4px 5px 3px; text-align: center; background: var(--alert); color: #33150e; }
+.bar { height: 4px; border-radius: 2px; overflow: hidden; background: var(--faint); }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--text); transform-origin: left; transform: scaleX(0); transition: transform .8s var(--ease); }
+[data-progress] { transition: none !important; } /* A transition every second kept the phone repainting. */
+.play, .close, .controls button { display: flex; align-items: center; justify-content: center; color: var(--text); transition: transform .15s, opacity .15s; }
+.play:active, .close:active, .controls button:active { transform: scale(.88); opacity: .6; }
+.close { position: absolute; right: 20px; top: 18px; width: 50px; height: 50px; }
+.close svg { width: 38px; height: 38px; padding: 10px; border-radius: 50%; background: var(--glass); box-shadow: var(--rim); }
+
+@keyframes enter { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+.by { font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Screens that replace the home screen */
+.full { z-index: 1; position: absolute; top: 0; right: 0; bottom: 0; left: 0; visibility: hidden; opacity: 0; transform: scale(.97); transition: opacity .22s, transform .3s var(--ease), visibility 0s .3s; }
+.full.show { visibility: visible; opacity: 1; transform: none; transition: opacity .3s .08s, transform .36s .08s var(--ease); }
+.home { transition: opacity .3s; }
+.covered .home { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+
+.action { height: 42px; padding: 0 17px; border-radius: 21px; background: var(--raised); color: var(--text); font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .12s, opacity .12s; }
+.action.quiet { background: none; color: var(--soft); }
+.action.main { background: var(--text); color: var(--ground); }
+.action:active { transform: scale(.95); opacity: .7; }
+.action:disabled { opacity: .45; }
+input[type=search], input[type=text], input[type=password], textarea { font: inherit; font-size: 15px; font-weight: 500; color: var(--text); background: var(--surface); border: 0; border-radius: 21px; padding: 0 17px; height: 42px; min-width: 0; -webkit-appearance: none; }
+::placeholder { color: var(--soft); opacity: 1; }
+input:focus, textarea:focus { outline: 2px solid var(--focus); }
+
+/* Home screen editor */
+#editor { padding: 12px 18px; color: var(--text); }
+#editor header { display: flex; align-items: center; height: 46px; }
+#editor h2 { flex: 1; font-size: 22px; font-weight: 600; letter-spacing: -.012em; }
+#editor .action { margin-left: 8px; }
+#editor p { font-size: 13.5px; font-weight: 500; color: var(--soft); }
+#editor h3 { font-size: 13.5px; font-weight: 500; margin: 9px 0 6px; }
+.slots { display: flex; overflow-x: auto; }
+.slots::-webkit-scrollbar { display: none; }
+.slot { flex: none; width: 102px; height: 80px; margin-right: 9px; padding: 0 5px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface); transition: transform .14s, background .2s, color .2s; }
+.slot .disc { height: 34px; margin: 0; color: inherit; background: none; box-shadow: none; }
+.slot .disc svg { width: 28px; height: 28px; }
+.slot b { margin-top: 5px; max-width: 100%; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.spare { background: none; color: var(--soft); }
+.slot.on { background: var(--text); color: var(--ground); transform: scale(.95); }
+
+/* Dialog */
+#dialog { z-index: 2; position: absolute; top: -60px; right: -60px; bottom: -60px; left: -60px; background: #0f1011c2; display: flex; align-items: flex-start; justify-content: center; padding-top: 84px; animation: fade .2s; }
+.dialog-card { width: 460px; padding: 20px 22px; border-radius: 26px; background: var(--float); color: var(--text); animation: enter .3s var(--ease); }
+.dialog-card h2 { font-size: 20px; font-weight: 600; letter-spacing: -.012em; }
+.dialog-card p { font-size: 14.5px; font-weight: 500; line-height: 1.4; color: var(--soft); margin-top: 5px; overflow-wrap: anywhere; }
+.dialog-card input, .dialog-card textarea { display: block; width: 100%; margin-top: 12px; user-select: text; }
+.dialog-card textarea { height: 72px; padding: 11px 17px; resize: none; }
+.dialog-buttons { display: flex; justify-content: flex-end; margin-top: 16px; }
+.dialog-buttons .action { margin-left: 8px; }
+
+/* Connection and pairing */
+.cover-screen { z-index: 2; position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 30px 34px; display: flex; background: var(--ground); color: var(--text); box-shadow: 0 0 0 60px var(--ground); }
+.cover-screen h2 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+.cover-screen p { font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--soft); margin-top: 8px; }
+#offline { flex-direction: column; justify-content: center; }
+.pair-text { flex: 1; padding-right: 26px; }
+code { font-family: inherit; font-weight: 600; color: var(--text); }
+#code { display: block; height: 46px; margin-top: 16px; font-size: 36px; font-weight: 500; letter-spacing: .06em; }
+.cover-screen #pair-error { color: var(--alert); }
+.keys { width: 270px; display: grid; grid-template: repeat(4, 1fr) / repeat(3, 1fr); gap: 8px; }
+.keys button { border-radius: 30px; font-size: 22px; font-weight: 500; text-align: center; background: var(--surface); transition: transform .12s, background .12s; }
+.keys button:active { transform: scale(.95); background: var(--raised); }
+
+#toast { z-index: 3; position: absolute; left: 50%; bottom: 16px; max-width: 640px; transform: translate(-50%, 90px); padding: 12px 20px; border-radius: 22px; background: #393a3f; color: var(--text); font-size: 14.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: transform .3s var(--ease), opacity .3s; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
