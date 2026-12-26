@@ -1,6 +1,7 @@
 import pytest
 
 from streamduck.config import system_language
+from streamduck.languages import LANGUAGES, UNCLEAR, translated_from
 from streamduck.translation import TranslationError, Translator, target_language
 
 
@@ -103,7 +104,12 @@ async def test_translation_endpoint(client, local, paired, services):
     path = "/api/lyrics/translation"
     assert (await client.get(path, headers=local)).status == 401
     data = await (await client.get(path, headers=paired)).json()
-    assert data == {"title": "Song", "translations": {"Song": "Lied"}, "words": {"Song": [0]}}
+    assert data == {
+        "title": "Song",
+        "translations": {"Song": "Lied"},
+        "words": {"Song": [0]},
+        "source": "Translated from English",
+    }
 
     async def broken(lines, cache):
         raise TranslationError("The free monthly DeepL limit is used up.")
@@ -156,3 +162,64 @@ async def test_mixed_language_song_uses_the_line_of_the_word(translator, tmp_pat
     line = "Los barcos que vuelven al puerto"
     await translator.define("que", line, [line, "x" * 80], tmp_path / "a.json")
     assert translator.calls[0] == [line]
+
+
+def fake_languages(*codes):
+    sent = []
+
+    async def fake(method, path, key, body=None):
+        sent.append(body["text"])
+        return {"translations": [{"detected_source_language": code} for code in codes]}
+
+    return fake, sent
+
+
+async def test_song_language_is_asked_once_from_the_longest_lines(translator, tmp_path):
+    # Lines already in the target language are not what the song was translated from.
+    translator._request, sent = fake_languages("ES", "EN", "ES", "DE", "DE")
+    lines = [f"{'la ' * n}{n}" for n in range(1, 9)]
+    for _ in range(2):
+        assert await translator.language(lines, tmp_path / "a.json") == "ES"
+    assert sent == [lines[:2:-1]]
+
+
+async def test_language_is_unclear_when_the_lines_disagree(translator, tmp_path):
+    """DeepL took the lines of a Ladino song for four different languages."""
+    translator._request, _ = fake_languages("LMO", "OC", "ES", "LMO", "ID")
+    lines = [f"line {n}" for n in range(5)]
+    assert await translator.language(lines, tmp_path / "a.json") == UNCLEAR
+
+
+async def test_language_is_not_asked_without_lines_or_a_key(translator, tmp_path):
+    assert await translator.language([], tmp_path / "a.json") == ""
+    translator.save_key("")
+    assert await translator.language(["hello"], tmp_path / "a.json") == ""
+    assert translator.calls == []
+
+
+async def test_translation_still_arrives_when_the_language_is_not_found(client, paired, services):
+    async def broken(lines, cache):
+        raise TranslationError("DeepL is busy, try again shortly.")
+
+    services.translator.language = broken
+    response = await client.get("/api/lyrics/translation", headers=paired)
+    data = await response.json()
+    assert (response.status, data["source"]) == (200, "")
+    assert data["translations"] == {"Song": "Lied"}
+
+
+@pytest.mark.parametrize(
+    ("code", "text"),
+    [
+        ("ES", "Translated from Spanish"),
+        (UNCLEAR, "Language unclear"),
+        ("", ""),
+        ("XX", ""),
+    ],
+)
+def test_language_label(code, text):
+    assert translated_from(code) == text
+
+
+def test_longest_language_label_fits_on_the_player():
+    assert max(map(len, LANGUAGES.values())) <= len("Kurmanji Kurdish")

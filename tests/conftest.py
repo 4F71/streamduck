@@ -64,6 +64,9 @@ class FakeTranslator:
     async def align(self, translations, cache):
         return {line: [0] for line in translations}
 
+    async def language(self, lines, cache):
+        return "EN"
+
 
 class FakeGit:
     error = None

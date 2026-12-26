@@ -1,12 +1,14 @@
 """Lyrics translation with the free DeepL API. Only lyrics are sent."""
 
 import os
+from collections import Counter
 from pathlib import Path
 
 import aiohttp
 
 from streamduck.alignment import align, mark
 from streamduck.config import system_language
+from streamduck.languages import UNCLEAR
 from streamduck.store import read_json, write_private
 
 API = "https://api-free.deepl.com/v2"
@@ -17,7 +19,8 @@ DEEPL_FILE = "deepl.json"
 MAX_CONTEXT = 6000
 CLEAR_LENGTH = 20  # DeepL reliably detects the language of a line this long.
 BATCH = 50  # DeepL accepts at most 50 texts per request.
-SAMPLE_LINES = 3  # The longest lines are enough to tell the language of a song.
+SAMPLE_LINES = 3  # The longest lines are enough to tell if a song needs no translation.
+LANGUAGE_LINES = 5  # The language of a song is what most of its longest lines look like.
 ERRORS = {
     403: "The DeepL key is invalid.",
     429: "DeepL is busy, try again shortly.",
@@ -108,15 +111,33 @@ class Translator:
         write_private(cache, {**stored, **found})
         return {**known, **{text: item for text, item in found.items() if text != item}}
 
-    async def _languages(self, key: str, texts: list[str]) -> set[str]:
+    async def _languages(self, key: str, texts: list[str]) -> list[str]:
         body = {"text": texts, "target_lang": self._target}
         data = await self._request("POST", "/translate", key, body)
-        return {item["detected_source_language"] for item in data["translations"]}
+        return [item["detected_source_language"] for item in data["translations"]]
 
     async def _is_target(self, key: str, texts: list[str]) -> bool:
         """Only a few lines of a song that needs no translation are sent out."""
         sample = sorted(texts, key=len, reverse=True)[:SAMPLE_LINES]
-        return await self._languages(key, sample) == {self._target[:2]}
+        return set(await self._languages(key, sample)) == {self._target[:2]}
+
+    async def language(self, lines: list[str], cache: Path) -> str:
+        """Language code of the translated lines, or empty if unknown. Asked once per song."""
+        stored = read_json(cache)
+        if isinstance(stored, dict) and stored.get("language"):
+            return stored["language"]
+        if not lines or not (key := self.key):
+            return ""
+        sample = sorted(lines, key=len, reverse=True)[:LANGUAGE_LINES]
+        codes = await self._languages(key, sample)
+        found = Counter(code for code in codes if code != self._target[:2])
+        if not found:
+            return ""
+        language, votes = found.most_common(1)[0]
+        if votes * 2 <= found.total():
+            language = UNCLEAR
+        write_private(cache, {"language": language})
+        return language
 
     async def define(
         self, word: str, line: str, context: list[str], cache: Path
@@ -126,7 +147,7 @@ class Translator:
             raise TranslationError("No DeepL key is saved.")
         # DeepL misjudges the language of a single word ("in" -> Slovene) but not of a long line.
         sample = line if len(line) >= CLEAR_LENGTH else max([line, *context], key=len)
-        (language,) = await self._languages(key, [sample])
+        [language] = await self._languages(key, [sample])
         options = {} if language == self._target[:2] else {"source_lang": language}
         meaning = (await self._send(key, [word], [line], **options))[word]
         stored = read_json(cache)

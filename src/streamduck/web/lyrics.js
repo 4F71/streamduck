@@ -177,7 +177,9 @@ function translationRow(text) {
 function showTranslation() {
   $("#translate").setAttribute("aria-pressed", String(wantsTranslation));
   $("#translate").setAttribute("aria-busy", String(pendingSongs.has(shownSong)));
-  $("#lines").classList.toggle("bilingual", wantsTranslation && isTranslated);
+  const isShown = wantsTranslation && isTranslated;
+  $("#lines").classList.toggle("bilingual", isShown);
+  $("#translated-from").hidden = !isShown;
   active = -2; // Line heights changed, so center again.
 }
 
@@ -205,12 +207,13 @@ async function translate(isManual) {
   try {
     const response = await fetch("/api/lyrics/translation");
     if (!response.ok) throw new Error(await response.text());
-    const { title, translations, words } = await response.json();
+    const { title, translations, words, source } = await response.json();
     if (song !== shownSong || song !== mediaSong()) return;
     if (!song.startsWith(`${title}\n`)) return; // The reply is already for the next song.
     if (isManual && !Object.keys(translations).length) toast("Nothing to translate");
     addTranslations(translations);
     wordMap = words;
+    setText("#translated-from", source || "");
     isTranslated = true;
   } catch (error) {
     if (song !== shownSong) return;
