@@ -1,12 +1,13 @@
 import { $, $$, setText, toast } from "/static/dom.js";
 import { element } from "/static/list.js";
-import { mediaPosition, mediaSong, onSong } from "/static/media.js";
+import { mediaPlaying, mediaPosition, mediaSong, onSong } from "/static/media.js";
 import { onScreen } from "/static/screens.js";
 import { isSaved, isWord, loadWords, onWords, saveWord } from "/static/words.js";
 
 const TICK_MS = 80;
 const WORD_LEAD_SECONDS = 0.05;
 const SKIP_MS = 3000;
+const BROWSE_MS = 5000; // How long after a manual scroll the sung line comes back.
 const LEAD_SECONDS = 0.25; // Light the line up just before it is sung.
 
 let shownSong = "";
@@ -18,6 +19,9 @@ let texts = [];
 let wantsTranslation = false; // Off at startup; once on, stays on until turned off.
 let isTranslated = false;
 let translationTimer;
+let isBrowsing = false; // The user is scrolling by hand, so the view does not follow the song.
+let isTouching = false;
+let browseTimer;
 const pendingSongs = new Set(); // Songs awaiting translation, so none is sent twice.
 let wordMap = {}; // Line -> index of each word in the translated line.
 
@@ -38,10 +42,61 @@ function highlight() {
   if (rows[active]) rows[active].classList.remove("on");
   active = next;
   activeWord = -2;
-  const row = rows[Math.max(active, 0)];
   if (rows[active]) rows[active].classList.add("on");
-  const middle = ($("#lyrics").clientHeight - row.offsetHeight) / 2;
-  $("#lines").style.transform = `translateY(${middle - row.offsetTop}px)`;
+  follow();
+}
+
+/** Centers the sung line, unless the user is scrolling by hand. */
+function follow() {
+  const row = $("#lines").children[Math.max(active, 0)];
+  if (isBrowsing || !lines.length || !row) return;
+  const box = $("#lyrics");
+  box.scrollTo({ top: row.offsetTop - (box.clientHeight - row.offsetHeight) / 2, behavior: "smooth" });
+}
+
+function setBrowsing(value) {
+  isBrowsing = value;
+  $("#lyrics").classList.toggle("browsing", value);
+}
+
+function stopBrowsing() {
+  clearTimeout(browseTimer);
+  if (!isBrowsing) return;
+  setBrowsing(false);
+  follow();
+}
+
+/** While the music is paused the user is reading, so wait until it plays again. */
+function returnLater() {
+  clearTimeout(browseTimer);
+  browseTimer = setTimeout(() => (mediaPlaying() ? stopBrowsing() : returnLater()), BROWSE_MS);
+}
+
+function dragLines() {
+  if (!lines.length) return;
+  isTouching = true;
+  clearTimeout(browseTimer);
+  if (!isBrowsing) setBrowsing(true);
+}
+
+/** A finger resting on the lyrics after a scroll keeps them in place. */
+function holdLines() {
+  if (isBrowsing) dragLines();
+}
+
+function releaseLines() {
+  isTouching = false;
+  if (isBrowsing) returnLater();
+}
+
+function watchBrowsing() {
+  const box = $("#lyrics");
+  box.addEventListener("touchstart", holdLines, { passive: true });
+  box.addEventListener("touchmove", dragLines, { passive: true });
+  box.addEventListener("touchend", releaseLines);
+  box.addEventListener("touchcancel", releaseLines);
+  // The list keeps gliding for a while after the finger is lifted.
+  box.addEventListener("scroll", () => isBrowsing && !isTouching && returnLater(), { passive: true });
 }
 
 function lastBefore(items, now) {
@@ -99,7 +154,6 @@ function draw(data) {
   lines = data.lines;
   const box = $("#lines");
   box.textContent = "";
-  box.style.transform = "";
   const isPlain = !lines.length && data.plain.length > 0;
   $("#lyrics").classList.toggle("plain", isPlain);
   $("#lyrics").scrollTop = 0;
@@ -188,6 +242,7 @@ async function load() {
   const song = mediaSong();
   if (!isOpen || song === shownSong) return;
   shownSong = song;
+  stopBrowsing();
   if (!song) return message("Nothing is playing");
   message("Looking for lyrics");
   try {
@@ -207,6 +262,7 @@ export function startLyrics() {
   onWords(markSaved);
   $("#lines").addEventListener("click", tapWord);
   $("#translate").addEventListener("click", toggleTranslation);
+  watchBrowsing();
   onScreen("player", () => {
     isOpen = true;
     loadWords();
@@ -215,6 +271,7 @@ export function startLyrics() {
     const timer = setInterval(highlight, TICK_MS);
     return () => {
       isOpen = false;
+      stopBrowsing();
       clearInterval(timer);
     };
   });
