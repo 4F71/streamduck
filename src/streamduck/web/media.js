@@ -60,7 +60,7 @@ function tick() {
   setText("#length", media.length ? clock(media.length) : "");
 }
 
-const mediaPlaying = () => media.state === "ready" && Boolean(media.playing);
+export const mediaPlaying = () => media.state === "ready" && Boolean(media.playing);
 
 /** Slides the new song's title in from below. */
 function enterTitle() {

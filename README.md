@@ -25,6 +25,8 @@ Lyrics follow the song word by word, with an optional translation under each lin
 
 ### Word book
 
+Swipe the lyrics to read ahead or look back. They return to the line being sung a few seconds later.
+
 Tap a word in the lyrics to save it with its meaning. It comes back later as a spaced-repetition card.
 
 ![Word card showing the word, its meaning and the line it came from](docs/screenshots/word-card.webp)
