@@ -3,6 +3,7 @@
 import asyncio
 import re
 import time
+from collections.abc import Awaitable
 from datetime import datetime
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from streamduck.apps import (
 from streamduck.auth import COOKIE_MAX_AGE, COOKIE_NAME, Auth, device_name
 from streamduck.config import Config
 from streamduck.hub import encode
+from streamduck.languages import translated_from
 from streamduck.lyrics import LyricsError
 from streamduck.media import COMMANDS, MediaError
 from streamduck.pin import is_pin
@@ -174,6 +176,13 @@ async def lyrics(request: web.Request) -> web.Response:
     return web.json_response({**found, "title": song["title"]})
 
 
+async def _or_default[T](request: Awaitable[T], default: T) -> T:
+    try:
+        return await request
+    except TranslationError:
+        return default
+
+
 async def lyrics_translation(request: web.Request) -> web.Response:
     services = request.app[SERVICES]
     song = await read_song(services)
@@ -185,11 +194,19 @@ async def lyrics_translation(request: web.Request) -> web.Response:
         translations = await translator.translate(lines, translator.cache(path))
     except (LyricsError, TranslationError) as error:
         raise web.HTTPBadGateway(text=str(error)) from error
-    try:
-        words = await translator.align(translations, translator.cache(path, "align"))
-    except TranslationError:
-        words = {}  # The translation is still good; word matching is retried next time.
-    return web.json_response({"title": song["title"], "translations": translations, "words": words})
+    # The translation is still good without these two; a failed one is retried next time.
+    words, language = await asyncio.gather(
+        _or_default(translator.align(translations, translator.cache(path, "align")), {}),
+        _or_default(translator.language(list(translations), translator.cache(path, "source")), ""),
+    )
+    return web.json_response(
+        {
+            "title": song["title"],
+            "translations": translations,
+            "words": words,
+            "source": translated_from(language),
+        }
+    )
 
 
 async def close_program(request: web.Request) -> web.Response:

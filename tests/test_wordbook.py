@@ -108,7 +108,7 @@ async def test_translated_line_is_not_sent_again(tmp_path, monkeypatch):
         return {text: f"de {text}" for text in texts}
 
     async def languages(key, texts):
-        return {"EN"}
+        return ["EN"]
 
     monkeypatch.setattr(translator, "_send", send)
     monkeypatch.setattr(translator, "_languages", languages)

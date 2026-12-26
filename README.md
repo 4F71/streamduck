@@ -19,7 +19,7 @@ I wanted to see my free RAM and control Spotify without leaving the window I was
 
 ### Spotify with live lyrics
 
-Lyrics follow the song word by word, with an optional translation under each line. The glow behind every screen takes its colors from the album cover and moves with the beat.
+Lyrics follow the song word by word, with an optional translation under each line and the name of the language it came from. The glow behind every screen takes its colors from the album cover and moves with the beat.
 
 ![Lyrics with a translation under each line](docs/screenshots/lyrics.webp)
 
