@@ -1,13 +1,14 @@
 import { $, $$, setText, toast } from "/static/dom.js";
 import { element } from "/static/list.js";
 import { mediaPlaying, mediaPosition, mediaSong, onSong } from "/static/media.js";
-import { onScreen } from "/static/screens.js";
+import { closeScreen, onScreen } from "/static/screens.js";
 import { isSaved, isWord, loadWords, onWords, saveWord } from "/static/words.js";
 
 const TICK_MS = 80;
 const WORD_LEAD_SECONDS = 0.05;
 const SKIP_MS = 3000;
 const BROWSE_MS = 5000; // How long after a manual scroll the sung line comes back.
+const GIVE_UP_MS = 45000; // Without lyrics for this long, go back to the home screen.
 const LEAD_SECONDS = 0.25; // Light the line up just before it is sung.
 
 let shownSong = "";
@@ -22,6 +23,7 @@ let translationTimer;
 let isBrowsing = false; // The user is scrolling by hand, so the view does not follow the song.
 let isTouching = false;
 let browseTimer;
+let leaveTimer = null;
 const pendingSongs = new Set(); // Songs awaiting translation, so none is sent twice.
 let wordMap = {}; // Line -> index of each word in the translated line.
 
@@ -31,6 +33,24 @@ function message(text) {
   $("#lines").textContent = "";
   setText("#word-sync", "");
   setText("#lyrics-note", text);
+  leaveLater();
+}
+
+/** Counts while the screen has no lyrics; another song without lyrics does not start it over. */
+function leaveLater() {
+  if (isOpen && !leaveTimer) leaveTimer = setTimeout(() => closeScreen("player"), GIVE_UP_MS);
+}
+
+function stay() {
+  clearTimeout(leaveTimer);
+  leaveTimer = null;
+}
+
+/** A touch means the screen is in use, so the wait starts over. */
+function restartLeaving() {
+  if (!leaveTimer) return;
+  stay();
+  leaveLater();
 }
 
 function highlight() {
@@ -160,8 +180,10 @@ function draw(data) {
   resetTranslation(isPlain ? data.plain : lines.map((line) => line.text));
   box.append(...(isPlain ? texts.map(plainRow) : lines.map(lineRow)));
   setText("#word-sync", lines.length ? (data.exact ? "Word by word" : "Approximate timing") : "");
-  if (texts.length) setText("#lyrics-note", "");
-  else message(data.instrumental ? "Instrumental" : "No lyrics found for this song");
+  if (texts.length) {
+    stay();
+    setText("#lyrics-note", "");
+  } else message(data.instrumental ? "Instrumental" : "No lyrics found for this song");
   markSaved();
   highlight();
   keepTranslating();
@@ -266,14 +288,17 @@ export function startLyrics() {
   $("#lines").addEventListener("click", tapWord);
   $("#translate").addEventListener("click", toggleTranslation);
   watchBrowsing();
+  $("#player").addEventListener("touchstart", restartLeaving, { passive: true });
   onScreen("player", () => {
     isOpen = true;
+    if (!texts.length) leaveLater();
     loadWords();
     load();
     keepTranslating();
     const timer = setInterval(highlight, TICK_MS);
     return () => {
       isOpen = false;
+      stay();
       stopBrowsing();
       clearInterval(timer);
     };
